@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демо-квиз: рассчитайте стоимость услуги</title>
+<style>
+  :root { --a:#4f46e5; --a2:#7c3aed; --ad:#4338ca; --bg:#f5f6fb; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --ok:#16a34a; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  .demo-bar { background:#0f172a; color:#e2e8f0; font-size:13px; text-align:center; padding:8px 12px; }
+  .hero { background:linear-gradient(135deg,var(--a),var(--a2)); color:#fff; padding:36px 16px 84px; text-align:center; }
+  .hero .tag { display:inline-block; background:rgba(255,255,255,.18); border-radius:99px; padding:6px 14px; font-size:13px; margin-bottom:14px; }
+  .hero h1 { font-size:clamp(26px,5vw,38px); line-height:1.15; margin:0 auto 10px; max-width:640px; }
+  .hero p { margin:0 auto; max-width:520px; opacity:.92; font-size:16px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:18px; }
+  .chips span { background:rgba(255,255,255,.16); border-radius:99px; padding:7px 13px; font-size:13px; }
+  .wrap { max-width:640px; margin:-56px auto 0; padding:0 16px 40px; position:relative; }
+  .card { background:#fff; border-radius:20px; padding:22px; box-shadow:0 20px 50px rgba(15,23,42,.12); }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; color:var(--muted); }
+  .est { background:#eef2ff; color:var(--ad); font-weight:700; border-radius:99px; padding:5px 12px; font-size:13px; }
+  .progress { height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-bottom:18px; }
+  .progress > i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--a),var(--a2)); transition:width .35s; }
+  .stage { animation:in .3s ease; }
+  @keyframes in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  h2 { font-size:21px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid.one { grid-template-columns:1fr; }
+  .opt { position:relative; text-align:left; background:#fff; border:2px solid var(--line); border-radius:14px; padding:14px; font-size:15px; font-weight:600; cursor:pointer; transition:.15s; font-family:inherit; color:inherit; }
+  .opt .ic { font-size:26px; display:block; margin-bottom:6px; }
+  .opt small { display:block; font-weight:400; color:var(--muted); font-size:13px; margin-top:3px; }
+  .opt .price { display:block; font-size:12px; color:var(--ad); margin-top:6px; font-weight:600; }
+  .opt:hover { border-color:#a5b4fc; transform:translateY(-1px); }
+  .opt.sel { border-color:var(--a); background:#eef2ff; }
+  .opt.sel::after { content:"✓"; position:absolute; top:10px; right:12px; color:#fff; background:var(--a); border-radius:50%; width:22px; height:22px; font-size:13px; display:grid; place-items:center; }
+  .opt:focus-visible, .btn:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid #a5b4fc; outline-offset:2px; }
+  .nav { display:flex; gap:10px; margin-top:20px; }
+  .btn { flex:1; border:0; border-radius:14px; padding:15px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .btn.primary { background:linear-gradient(135deg,var(--a),var(--a2)); color:#fff; box-shadow:0 8px 20px rgba(79,70,229,.3); }
+  .btn.primary:disabled { background:#cbd5e1; box-shadow:none; cursor:not-allowed; }
+  .btn.ghost { background:#fff; color:var(--text); border:2px solid var(--line); flex:0 0 auto; padding:15px 20px; }
+  label.f { display:block; font-size:14px; font-weight:600; margin:12px 0 6px; }
+  input[type=text], input[type=tel], textarea { width:100%; border:2px solid var(--line); border-radius:12px; padding:13px 14px; font-size:16px; font-family:inherit; }
+  textarea { min-height:84px; resize:vertical; }
+  input.bad { border-color:#dc2626; }
+  .err { color:#dc2626; font-size:13px; margin-top:4px; min-height:16px; }
+  .consent { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--muted); margin-top:12px; }
+  .consent input { margin-top:3px; width:18px; height:18px; }
+  .result { text-align:center; }
+  .tick { width:60px; height:60px; border-radius:50%; background:#dcfce7; color:var(--ok); display:grid; place-items:center; font-size:32px; margin:0 auto 10px; }
+  .range { font-size:34px; font-weight:800; margin:6px 0 2px; background:linear-gradient(90deg,var(--a),var(--a2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .muted { color:var(--muted); font-size:14px; }
+  .summary { text-align:left; background:#f8fafc; border-radius:14px; padding:12px 16px; margin:18px 0; font-size:14px; }
+  .summary div { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--line); }
+  .summary div:last-child { border:0; }
+  .summary span:first-child { color:var(--muted); }
+  .summary span:last-child { text-align:right; font-weight:600; }
+  .timeline { text-align:left; margin:18px 0; }
+  .timeline h3 { font-size:15px; margin:0 0 10px; }
+  .tl { display:flex; gap:12px; margin-bottom:12px; font-size:14px; }
+  .tl b { flex:0 0 28px; height:28px; border-radius:50%; background:#eef2ff; color:var(--ad); display:grid; place-items:center; font-size:13px; }
+  .note { font-size:13px; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:10px 12px; text-align:left; }
+  .foot { text-align:center; color:var(--muted); font-size:12px; margin-top:18px; }
+  @media (max-width:420px) { .grid { grid-template-columns:1fr; } .card { padding:18px; } }
+</style>
+</head>
+<body>
+<div class="demo-bar">Демо-версия. Заявка никуда не отправляется, данные остаются на этой странице.</div>
+
+<section class="hero">
+  <span class="tag">⚡ Расчёт за 1 минуту</span>
+  <h1>Узнайте стоимость услуги без звонков и ожидания</h1>
+  <p>Ответьте на несколько вопросов и сразу получите ориентир по цене и срокам. Мастер свяжется с вами и уточнит детали.</p>
+  <div class="chips"><span>✓ Бесплатно</span><span>✓ Без обязательств</span><span>✓ Ответ в течение 15 минут</span></div>
+</section>
+
+<main class="wrap">
+  <div class="card">
+    <div class="top"><span id="label"></span><span class="est" id="est">Цена появится после выбора</span></div>
+    <div class="progress"><i id="bar"></i></div>
+    <div id="stage" class="stage"><noscript>Для работы квиза включите JavaScript и откройте файл в обычном браузере (Chrome, Safari).</noscript></div>
+  </div>
+  <div class="foot">Пример квиза для сбора заявок. Вопросы, цены и дизайн настраиваются под ваш бизнес.</div>
+</main>
+
+<script>
+const steps = [
+  { key:'type', multi:false, title:'Какая услуга вам нужна?', sub:'Выберите вариант, который ближе всего к вашей задаче.', opts:[
+      { ic:'🛠️', v:'Базовая', d:'Простая задача, быстрый результат', base:5000 },
+      { ic:'⭐', v:'Стандартная', d:'Самый частый вариант', base:12000 },
+      { ic:'🏗️', v:'Комплексная', d:'Несколько этапов, большой объём', base:25000 } ] },
+  { key:'size', multi:false, title:'Какой объём работ?', sub:'Примерно, точно уточним позже.', opts:[
+      { ic:'🟢', v:'Небольшой', d:'1–2 дня', k:1 },
+      { ic:'🟡', v:'Средний', d:'3–5 дней', k:1.6 },
+      { ic:'🔴', v:'Большой', d:'Неделя и больше', k:2.4 } ] },
+  { key:'when', multi:false, title:'Когда нужно начать?', sub:'Срочные заявки берём в первую очередь.', opts:[
+      { ic:'🔥', v:'В ближайшие 2 дня', d:'Срочно', k:1.2 },
+      { ic:'📅', v:'В течение недели', d:'', k:1 },
+      { ic:'🤔', v:'Пока присматриваюсь', d:'Хочу узнать цену', k:1 } ] },
+  { key:'extras', multi:true, title:'Что добавить к заказу?', sub:'Можно выбрать несколько или пропустить.', opts:[
+      { ic:'🚗', v:'Выезд на объект', d:'', add:1500 },
+      { ic:'🛡️', v:'Гарантия 12 месяцев', d:'', pct:0.1 },
+      { ic:'📋', v:'Подробная смета', d:'', add:1000 },
+      { ic:'💬', v:'Консультация эксперта', d:'', add:0 } ] }
+];
+const state = { i:0, ans:{ extras:[] }, contact:{} };
+const $ = id => document.getElementById(id);
+const rub = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+const r100 = n => Math.round(n/100)*100;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOTAL = steps.length + 1;
+
+function calc() {
+  const a = state.ans;
+  if (!a.type) return null;
+  let mid = a.type.base * ((a.size && a.size.k) || 1) * ((a.when && a.when.k) || 1);
+  let pct = 0, add = 0;
+  (a.extras || []).forEach(e => { add += e.add || 0; pct += e.pct || 0; });
+  mid = mid * (1 + pct) + add;
+  return { lo:r100(mid*0.85), hi:r100(mid*1.25), mid };
+}
+function updateEst() {
+  const c = calc();
+  $('est').textContent = c ? 'от ' + rub(c.lo) : 'Цена появится после выбора';
+}
+function setProgress(done) {
+  $('bar').style.width = (done ? 100 : state.i / TOTAL * 100) + '%';
+  $('label').textContent = done ? 'Готово' : `Шаг ${state.i+1} из ${TOTAL}`;
+  updateEst();
+}
+function show(html) {
+  const s = $('stage'); s.classList.remove('stage'); void s.offsetWidth; s.classList.add('stage'); s.innerHTML = html;
+}
+
+function renderStep() {
+  setProgress();
+  const s = steps[state.i];
+  const sel = o => s.multi ? state.ans.extras.some(e => e.v === o.v) : (state.ans[s.key] && state.ans[s.key].v === o.v);
+  const canNext = s.multi || !!state.ans[s.key];
+  show(`
+    <h2>${s.title}</h2><p class="sub">${s.sub}</p>
+    <div class="grid ${s.opts.length === 3 && !s.multi ? 'one' : ''}">
+      ${s.opts.map(o => `
+        <button type="button" class="opt ${sel(o)?'sel':''}" data-v="${o.v}">
+          <span class="ic">${o.ic}</span>${o.v}${o.d?`<small>${o.d}</small>`:''}
+          ${o.base?`<span class="price">от ${rub(o.base)}</span>`:''}
+          ${o.add?`<span class="price">+ ${rub(o.add)}</span>`:''}
+          ${o.pct?`<span class="price">+ ${o.pct*100}% к цене</span>`:''}
+        </button>`).join('')}
+    </div>
+    <div class="nav">
+      ${state.i>0?'<button type="button" class="btn ghost" id="back">Назад</button>':''}
+      <button type="button" class="btn primary" id="next" ${canNext?'':'disabled'}>${s.multi && !state.ans.extras.length ? 'Пропустить' : 'Далее'}</button>
+    </div>`);
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const o = s.opts.find(x => x.v === b.dataset.v);
+    if (s.multi) {
+      const i = state.ans.extras.findIndex(e => e.v === o.v);
+      i >= 0 ? state.ans.extras.splice(i,1) : state.ans.extras.push(o);
+    } else state.ans[s.key] = o;
+    renderStep();
+  });
+  $('next').onclick = () => { state.i++; state.i < steps.length ? renderStep() : renderContacts(); };
+  if ($('back')) $('back').onclick = () => { state.i--; renderStep(); };
+}
+
+function renderContacts() {
+  setProgress();
+  const c = state.contact;
+  show(`
+    <h2>Куда отправить расчёт?</h2><p class="sub">Мастер свяжется с вами и уточнит детали. Спам не присылаем.</p>
+    <label class="f" for="name">Имя</label>
+    <input type="text" id="name" autocomplete="name" placeholder="Как к вам обращаться" value="${esc(c.name||'')}">
+    <div class="err" id="e-name"></div>
+    <label class="f" for="phone">Телефон или Telegram</label>
+    <input type="tel" id="phone" autocomplete="tel" placeholder="+7 900 000-00-00 или @ник" value="${esc(c.phone||'')}">
+    <div class="err" id="e-phone"></div>
+    <label class="f" for="comment">Комментарий (по желанию)</label>
+    <textarea id="comment" placeholder="Что важно учесть?">${esc(c.comment||'')}</textarea>
+    <label class="consent"><input type="checkbox" id="agree"> <span>Согласен на обработку персональных данных (в демо-версии ничего не сохраняется)</span></label>
+    <div class="err" id="e-agree"></div>
+    <div class="nav">
+      <button type="button" class="btn ghost" id="back">Назад</button>
+      <button type="button" class="btn primary" id="send">Получить расчёт</button>
+    </div>`);
+  $('back').onclick = () => { state.contact = { name:$('name').value, phone:$('phone').value, comment:$('comment').value }; state.i = steps.length-1; renderStep(); };
+  $('send').onclick = submit;
+}
+
+function validContact(v) {
+  v = v.trim();
+  if (/^@[A-Za-z0-9_]{4,32}$/.test(v)) return true;
+  const d = v.replace(/\D/g,'');
+  return d.length >= 10 && d.length <= 15 && /^[+\d][\d\s()\-+]*$/.test(v);
+}
+function submit() {
+  const name = $('name').value.trim(), phone = $('phone').value.trim(), comment = $('comment').value.trim();
+  let ok = true;
+  ['e-name','e-phone','e-agree'].forEach(id => $(id).textContent = '');
+  $('name').classList.remove('bad'); $('phone').classList.remove('bad');
+  if (name.length < 2) { $('e-name').textContent = 'Укажите имя'; $('name').classList.add('bad'); ok = false; }
+  if (!validContact(phone)) { $('e-phone').textContent = 'Введите телефон (от 10 цифр) или Telegram вида @ник'; $('phone').classList.add('bad'); ok = false; }
+  if (!$('agree').checked) { $('e-agree').textContent = 'Нужно согласие'; ok = false; }
+  if (!ok) return;
+  state.contact = { name, phone, comment };
+  renderResult();
+}
+
+function renderResult() {
+  state.i = TOTAL; setProgress(true);
+  const a = state.ans, c = calc();
+  const days = a.size.k === 1 ? '1–2 дня' : a.size.k < 2 ? '3–5 дней' : '7–10 дней';
+  const ex = a.extras.length ? a.extras.map(e => e.v).join(', ') : 'нет';
+  window.scrollTo({ top:0, behavior:'smooth' });
+  show(`
+    <div class="result">
+      <div class="tick">✓</div>
+      <h2>${esc(state.contact.name)}, расчёт готов</h2>
+      <div class="range">${rub(c.lo)} – ${rub(c.hi)}</div>
+      <div class="muted">Ориентировочный срок: ${days}</div>
+      <div class="summary">
+        <div><span>Услуга</span><span>${esc(a.type.v)}</span></div>
+        <div><span>Объём</span><span>${esc(a.size.v)}</span></div>
+        <div><span>Старт</span><span>${esc(a.when.v)}</span></div>
+        <div><span>Дополнительно</span><span>${esc(ex)}</span></div>
+        <div><span>Контакт</span><span>${esc(state.contact.phone)}</span></div>
+        ${state.contact.comment?`<div><span>Комментарий</span><span>${esc(state.contact.comment)}</span></div>`:''}
+      </div>
+      <div class="timeline">
+        <h3>Что будет дальше</h3>
+        <div class="tl"><b>1</b><span>Мы получим вашу заявку и свяжемся с вами в течение 15 минут в рабочее время.</span></div>
+        <div class="tl"><b>2</b><span>Уточним детали и назовём точную цену.</span></div>
+        <div class="tl"><b>3</b><span>Согласуем дату и приступим к работе.</span></div>
+      </div>
+      <div class="note">Это демонстрация. В рабочей версии заявка приходит владельцу бизнеса в Telegram и в таблицу, а цифры и сроки настраиваются под реальные услуги.</div>
+      <div class="nav"><button type="button" class="btn ghost" id="again" style="flex:1">Пройти заново</button></div>
+    </div>`);
+  $('again').onclick = () => { state.i = 0; state.ans = { extras:[] }; state.contact = {}; renderStep(); };
+}
+
+renderStep();
+</script>
+</body>
+</html>
